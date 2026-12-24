@@ -1,0 +1,9 @@
+[Unit]
+Description=Daily India official legal news collection
+[Timer]
+OnCalendar=*-*-* 07:15:00 Asia/Kolkata
+Persistent=true
+RandomizedDelaySec=120
+Unit=omilos-india-news.service
+[Install]
+WantedBy=timers.target

@@ -1,0 +1,20 @@
+[Unit]
+Description=Omilos India court and enforcement public news
+Wants=network-online.target
+After=network-online.target
+[Service]
+Type=oneshot
+User=omilos
+Group=omilos
+WorkingDirectory=/opt/omilos-agent2
+StateDirectory=omilos-india-news
+StateDirectoryMode=0700
+ExecStart=/opt/omilos-agent2/.venv/bin/python /opt/omilos-agent2/india_daily.py --root /var/lib/omilos-india-news
+TimeoutStartSec=45min
+UMask=0077
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+StandardOutput=journal
+StandardError=journal

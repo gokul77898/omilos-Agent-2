@@ -150,3 +150,23 @@ The timer is scheduled for 07:00 IST plus bounded jitter and persists across res
 - Provision a new least-privilege long-lived Meta token and monitor its expiry. Rotation must use an approved credential provider or operator workflow; this release does not claim automatic refresh or store app secrets.
 - Company-approved persistent host, operational monitoring destination, approved retention/backup policy, and several successful unattended daily runs. Test real source drift, authorization expiry and failure handling before declaring production readiness.
 - Expand authoritative coverage and any optional paid semantic review only with approved access and budget. Human review remains required before downstream publication.
+
+## India-only official court and law-enforcement news
+
+This additional collector is part of Omilos Agent 2, independently executable even when Meta credentials expire. It retrieves the current official [eCourts High Court directory](https://ecourts.gov.in/ecourts_home/static/highcourts.php) and [NCRB state police directory](https://www.ncrb.mha.gov.in/state-policecpo-links.html), scans permitted public Indian-authority indexes and follows date-matched official-document links. A separate set covers ED, NIA, CBI, MHA and PIB enforcement announcements. No AI or additional API key is required.
+
+```sh
+python india_news.py --date 2026-12-24 --out runs/india-news-2026-12-24
+# Diagnostic run on named sources:
+python india_news.py --date 2026-12-24 --out runs/india-diagnostic --only "Delhi High Court" "Enforcement Directorate"
+# Daily mode (previous completed IST day):
+python india_daily.py --root runs/india-daily
+```
+
+Output includes source_registry.json, report.json and official-news.xlsx (summary, direct official topics, complete source-by-source coverage). Separate actual run reports for the same day can be combined using `--merge-reports PATH PATH`; the report retains per-source coverage and deduplicates document SHA-256. Direct publications need no social post; the earlier social verification pipeline remains unchanged.
+
+The collector recognizes explicitly dated judgment links, the Delhi High Court judgment table, ED's public release feed when advertised on its visible public page and allowed by robots, and relevant PIB release links. It checks the original document and date before including a topic, not just the index headline. Court rows identify a publication/case, not an automated legal holding. Agency releases are attributed statements, not independent evidence of guilt. Public source reports never collect private police records, FIR searches, citizen accounts or CAPTCHA-protected data. Concurrency is limited to four authorities and document downloads are paced and capped (default three per source); no access-control or robots bypass and no redirects are automatically followed.
+
+**Limitations:** Official directories do not equal working endpoints. NCRB's directory contains older administrative entries, including separate Daman/Dadra links; a Ladakh portal is added from an official police directory. The 37 police entries are not 37 current jurisdictions. Some sites expose no machine-readable dated links, need dedicated adapters, redirect or reject access. Missing dates or blocked portals are reported as gaps; no claim of comprehensive coverage. Exit 2 denotes bounded/partial coverage. Before enabling daily operation, review the report, establish approved source access and expand parsers for unsupported sites.
+
+Optional Linux service/timer templates `deploy/omilos-india-news.service` and `deploy/omilos-india-news.timer` use the same reviewed repository/venv and restricted service user, writing private date-based reports at 07:15 IST. Install and manually test the service before enabling the timer; keep it separate from the token-dependent social job so public-source collection can continue independently. No service has been activated in this demonstration.
