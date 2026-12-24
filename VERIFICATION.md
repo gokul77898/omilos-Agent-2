@@ -34,3 +34,11 @@ This is topic-level corroboration; for example the online-safety initiative is a
 - Facebook third-party Page discovery is not verified. No claims of all-personal-account or platform-wide scanning, legal adjudication accuracy beyond the matched topics, or always-on deployment.
 
 The next production gate is authorized Facebook source access (if required), broader official retrieval with appropriate approvals, renewable credentials, and a successful unattended run on the target company-controlled host before scheduling.
+
+## Operations hardening (25 December 2026)
+
+The original live result above remains unchanged. The next release adds a durable SQLite run journal, single-worker lock, separate live/replay paths, atomic report directories, artifact hashes and recovery, protected credential-file support, bounded catch-up, explicit partial-coverage exit codes, a health command, bounded rate-limit retry, and Linux systemd templates. It does not enable deployment or new Meta scopes.
+
+The new offline regression tests exercise operational invariants (not fabricated live source results). A separate real-capture verification run uses the prior actual 53 Meta observations and retrieves the primary authority documents again. It is explicitly identified as a replay of real observations, not a fresh Meta run.
+
+**Results:** 18/18 local regression tests passed. The actual captured-post rerun fetched live primary documents and reproduced 53 unique observations, four corroborated topics, one merged duplicate and 48 held. Its six report artifact hashes verified; the workbook reopened with eight clickable source links in the verified-topic sheet. The source coverage was bounded, so the new operations runner correctly exited 2 (partial), not 0. A separate copy of that real report was used for an induced journal-interruption recovery check and a deliberate corruption check; recovery restored the partial status and the corrupted report was rejected. The first attempt was recorded as failed because the cloud runtime lacked the declared SOCKS dependency; installing that dependency enabled the successful rerun. systemd calendar syntax validated locally; actual service installation, Facebook ingestion, fresh authenticated Meta run of the new wrapper and external alert delivery remain unverified.

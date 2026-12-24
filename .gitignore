@@ -12,3 +12,7 @@ live*/
 __pycache__/
 *.py[cod]
 .venv/
+
+*.sqlite3*
+*.in-progress/
+meta_token

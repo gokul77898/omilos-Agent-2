@@ -151,7 +151,7 @@ def run(data,out):
                     audit.append({"post_id":pid,"url":url,"matched":False,"error":type(err).__name__})
                     reviews[pid]["reason"]="Official document could not be read or matched"
         write_json(out/"reviews.json",reviews);write_json(out/"audit.json",audit)
-    report=build_report(data["posts"],reviews,day,data["coverage"]+coverage);report["run_mode"]="Actual Meta API posts + live official-index verification (topic-only)"
+    report=build_report(data["posts"],reviews,day,data["coverage"]+coverage);report["run_mode"]="Actual Meta API capture + live official-index verification (topic-only)"
     write_json(out/"report.json",report);workbook(report,out/"topics.xlsx")
     print("ACTUAL FINAL COUNTS",json.dumps(report["counts"]),flush=True)
     print("EXCEL SAVED",out/"topics.xlsx",flush=True)

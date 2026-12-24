@@ -100,3 +100,53 @@ Run outputs, credentials and raw social content are excluded from this public re
 This is a working one-time mode, not a running 24/7 service. Before scheduling, arrange approved Meta permissions for any additional source, long-lived authorization and expiration monitoring, protected secrets, a company-approved always-on host, logs/alerting, persistent date-based output storage, coverage thresholds and an editorial approval gate. Facebook remains limited until its read permissions and actual page-level discovery are validated.
 
 Optional semantic pipeline: see `autonomous.py --help`. It requires explicitly authorized Brave search and model provider credentials and budget. It retrieves candidate official references, fetches original texts, checks exact evidence anchors and status, and holds anything unsupported. It was not invoked with paid APIs in this live Instagram demonstration.
+
+## Operations v2 — production hardening
+
+The operational entry point keeps a durable private SQLite history, prevents overlapping jobs, preserves failed attempts, writes reports into unique staging folders, checks the Excel output, and commits each finished report with SHA-256 checksums. A restart recovers a committed report whose hashes match, and marks unfinished runs interrupted instead of pretending they succeeded. The bounded daily catch-up checks the last three completed IST days, newest first. Failed attempts are limited to three per day unless an operator explicitly retries. Partial runs stay visible and require review; a partial run is not full platform coverage. Historic indexes may no longer expose older releases, so catch-up is best effort.
+
+```sh
+cp deploy/config.production.example.json config.json
+# Store a rotated token in a private secret file, using a secure editor or secret manager.
+# Set permissions 0600; do not paste it into commands, logs, or commits.
+export META_TOKEN_FILE=/path/to/private/meta_token
+python operations.py --config config.json run
+python operations.py --config config.json due --lookback 3
+python operations.py status
+python operations.py health
+# Explicit operator retry after correcting authorization or coverage issues:
+python operations.py --config config.json run --date 2026-12-24 --retry-partial
+```
+
+Exit codes: 0 configured checks reported successful (not a claim of platform coverage); 1 failed/missing or damaged report; 2 partial coverage; 3 worker lock held. The health command checks yesterday's LIVE run and report hashes; a replay never satisfies this check. All sources and counts remain visible in each workbook. No automatic emailing, social publishing or external messaging is enabled.
+
+### Linux always-on deployment (not yet installed)
+
+Requires an approved Linux host with systemd supporting LoadCredential and timezone calendar syntax, Python 3.11+, restricted service user, network access to authorized sources and sufficient persistent disk. Review the supplied units before activation. Example administrator setup (no cloud resources are provisioned by these commands):
+
+```sh
+sudo useradd --system --no-create-home --shell /usr/sbin/nologin omilos
+# Install the reviewed checkout and its .venv in /opt/omilos-agent2.
+sudo install -d -m 0750 -o root -g omilos /etc/omilos-agent2
+sudo install -m 0640 -o root -g omilos deploy/config.production.example.json /etc/omilos-agent2/config.json
+# Provision /etc/omilos-agent2/meta_token via your secret manager as root:root 0600.
+sudo install -m 0644 deploy/omilos-agent2.service deploy/omilos-agent2.timer /etc/systemd/system/
+sudo systemctl daemon-reload
+# First run and check the real status BEFORE enabling unattended operation.
+sudo systemctl start omilos-agent2.service
+sudo journalctl -u omilos-agent2.service -n 100 --no-pager
+sudo systemctl status omilos-agent2.service
+# Enable ONLY after approval and successful host validation:
+sudo systemctl enable --now omilos-agent2.timer
+systemctl list-timers omilos-agent2.timer
+```
+
+The timer is scheduled for 07:00 IST plus bounded jitter and persists across restart. Credentials are scoped to the service process; reports and SQLite history are under /var/lib/omilos-agent2. Integrate journal/exit code monitoring with your approved alerting system. Back up and define retention for private output; no reports or credentials belong in GitHub.
+
+### Remaining production gates
+
+- Approved third-party Facebook Page Public Content Access, Page IDs, and a successful real authenticated Facebook run. Turning on a config flag cannot grant access.
+- Confirm the complete intended Instagram watchlist and pagination/coverage requirements; no unrestricted Meta-wide scanning.
+- Provision a new least-privilege long-lived Meta token and monitor its expiry. Rotation must use an approved credential provider or operator workflow; this release does not claim automatic refresh or store app secrets.
+- Company-approved persistent host, operational monitoring destination, approved retention/backup policy, and several successful unattended daily runs. Test real source drift, authorization expiry and failure handling before declaring production readiness.
+- Expand authoritative coverage and any optional paid semantic review only with approved access and budget. Human review remains required before downstream publication.

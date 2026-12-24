@@ -1,0 +1,11 @@
+[Unit]
+Description=Daily Omilos Agent 2 report at 07:00 IST
+
+[Timer]
+OnCalendar=*-*-* 07:00:00 Asia/Kolkata
+Persistent=true
+RandomizedDelaySec=120
+Unit=omilos-agent2.service
+
+[Install]
+WantedBy=timers.target

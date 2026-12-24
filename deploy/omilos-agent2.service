@@ -1,0 +1,25 @@
+[Unit]
+Description=Omilos Agent 2 legal news collection
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=oneshot
+User=omilos
+Group=omilos
+WorkingDirectory=/opt/omilos-agent2
+StateDirectory=omilos-agent2
+StateDirectoryMode=0700
+LoadCredential=meta_token:/etc/omilos-agent2/meta_token
+Environment=META_TOKEN_FILE=%d/meta_token
+ExecStart=/opt/omilos-agent2/.venv/bin/python /opt/omilos-agent2/operations.py --root /var/lib/omilos-agent2 --config /etc/omilos-agent2/config.json due --lookback 3
+TimeoutStartSec=45min
+UMask=0077
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+RestrictSUIDSGID=true
+StandardOutput=journal
+StandardError=journal
+# Partial source coverage exits 2 deliberately: operator sees failure in journal/systemctl.

@@ -34,7 +34,7 @@ def get_json(host, path, params, headers):
         try:
             with httpx.Client(timeout=25,follow_redirects=False) as client:
                 with client.stream("GET",url,params=params,headers={"Accept":"application/json",**headers}) as r:
-                    if r.status_code not in (500,502,503,504):
+                    if r.status_code not in (429,500,502,503,504):
                         if r.status_code!=200: raise RuntimeError(f"HTTP {r.status_code}; stopped")
                         payload=bytearray()
                         for chunk in r.iter_bytes():
@@ -44,6 +44,12 @@ def get_json(host, path, params, headers):
                         if not isinstance(obj,dict) or obj.get("error"): raise ValueError("Provider error")
                         return obj
                     if attempt==2: raise RuntimeError(f"HTTP {r.status_code}; stopped")
+                    if r.status_code==429:
+                        delay=r.headers.get("Retry-After","")
+                        # Do not retry earlier than the provider requests. Long waits defer to the next scheduled run.
+                        if delay and (not delay.isdigit() or int(delay)>60):
+                            raise RuntimeError("HTTP 429; retry deferred")
+                        time.sleep(max(5,int(delay or 5)))
         except (httpx.TimeoutException,httpx.NetworkError):
             if attempt==2: raise RuntimeError("Network failure; stopped") from None
         time.sleep(2**attempt)
