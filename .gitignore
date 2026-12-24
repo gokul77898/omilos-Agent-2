@@ -1,0 +1,14 @@
+.env
+.env.*
+!.env.example
+config.json
+runs/
+live*/
+*.xlsx
+*.csv
+*.mp4
+*.log
+*.cast
+__pycache__/
+*.py[cod]
+.venv/
