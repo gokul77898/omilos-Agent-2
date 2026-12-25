@@ -171,6 +171,8 @@ def scan(source,day,limit):
                     if NEWS.search(text) and related(link,url,kind) and not PRIVATE.search(text) and link.rstrip("/")!=url.rstrip("/"):
                         time.sleep(.7);page=fetch_index(c,link,cache);entries=candidates(page,link,source,day);break
             cov["index_candidates"]=len(entries)
+            cov["capped_candidates"]=max(0,len(entries)-limit)
+            cov["attempted_documents"]=min(len(entries),limit)
             cov["status"]="partial_index_only" if not entries else "partial_bounded"
             cov["detail"]="No target-date document links recognized; not proof there is no news" if not entries else f"Bounded index scan; document cap {limit}"
             for entry in entries[:limit]:
@@ -181,10 +183,12 @@ def scan(source,day,limit):
                     if not day_matches(doc["text"] if kind=="court" else doc["text"][:8000],day):
                         continue
                     rows.append({**entry,"issuer":name,"kind":kind,"sha256":doc["sha256"],
-                        "status":"Official document retrieved; topic only, no legal merits inferred",
+                        "status":"Official index date matched; date text found in document. Decision date and merits not independently established.",
+                        "index_date":day,"date_evidence":"Date-pinned index and date occurrence in original document; not necessarily decision date",
                         "reference":doc["url"]})
                 except Exception:continue
             cov["verified_items"]=len(rows)
+            cov["unverified_attempted"]=cov["attempted_documents"]-len(rows)
         except Exception as exc:
             cov["status"]="blocked";cov["detail"]=type(exc).__name__+" "+(str(exc) if re.fullmatch(r"HTTP \d{3}",str(exc)) else "")
     return cov,rows

@@ -11,6 +11,7 @@ StateDirectory=omilos-india-news
 StateDirectoryMode=0700
 ExecStart=/opt/omilos-agent2/.venv/bin/python /opt/omilos-agent2/india_daily.py --root /var/lib/omilos-india-news
 TimeoutStartSec=45min
+SuccessExitStatus=2
 UMask=0077
 NoNewPrivileges=true
 PrivateTmp=true

@@ -170,3 +170,15 @@ The collector recognizes explicitly dated judgment links, the Delhi High Court j
 **Limitations:** Official directories do not equal working endpoints. NCRB's directory contains older administrative entries, including separate Daman/Dadra links; a Ladakh portal is added from an official police directory. The 37 police entries are not 37 current jurisdictions. Some sites expose no machine-readable dated links, need dedicated adapters, redirect or reject access. Missing dates or blocked portals are reported as gaps; no claim of comprehensive coverage. Exit 2 denotes bounded/partial coverage. Before enabling daily operation, review the report, establish approved source access and expand parsers for unsupported sites.
 
 Optional Linux service/timer templates `deploy/omilos-india-news.service` and `deploy/omilos-india-news.timer` use the same reviewed repository/venv and restricted service user, writing private date-based reports at 07:15 IST. Install and manually test the service before enabling the timer; keep it separate from the token-dependent social job so public-source collection can continue independently. No service has been activated in this demonstration.
+
+### Daily India job preflight hardening
+
+The daily worker now checks a bounded three-day IST window, defaults to at most three attempts per date, retains incomplete attempts, verifies the source manifest, date, workbook, topic/link counts and SHA-256 for all three artifacts, and atomically commits a completed report. A staged report can recover after interruption only when its hashes match. A prior valid bounded full-watchlist run is skipped; a corrupt, missing, directory-failed or incomplete-watchlist report is retried within the attempt limit. Older indexes may no longer expose the requested day, so catch-up is best effort.
+
+```sh
+python india_daily.py --root runs/india-daily --lookback 3
+python india_daily.py --root runs/india-daily --health
+python india_daily.py --root runs/india-daily --date 2026-12-24 --retry
+```
+
+Exit 2 is accepted by the India systemd service as an intentionally bounded report, with a separate coverage warning in its journal; exit 1 indicates operational failure (including directory/scope failure, unavailable indexes or invalid output), exit 3 means another worker holds the lock. No external alert destination or timer has been installed. An original document containing a date from a dated index does not independently establish the judicial decision date or holding; downstream editorial review remains required. The report separately records capped, attempted and unverified document counts. Before unattended deployment, verify three daily runs including one recovery on the approved host.
